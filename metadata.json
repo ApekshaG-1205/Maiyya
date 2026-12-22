@@ -1,0 +1,6 @@
+{
+  "name": "Maiya",
+  "description": "Every step of motherhood, with Maiya. Calm, caring support for trying to conceive, pregnancy, and new motherhood.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
