@@ -4,6 +4,8 @@ import { HeroSection } from './components/HeroSection';
 import { PurposeSection } from './components/PurposeSection';
 import { JourneysSection, type JourneyKey } from './components/JourneysSection';
 import { PartnerSection } from './components/PartnerSection';
+import { FounderSection } from './components/FounderSection';
+import { ReviewsSection } from './components/ReviewsSection';
 import { DownloadSection } from './components/DownloadSection';
 import { FooterSection } from './components/FooterSection';
 import { InfoModal, type ModalContent } from './components/InfoModal';
@@ -176,6 +178,8 @@ export default function App() {
           <PurposeSection />
           <JourneysSection onSelectJourney={handleSelectJourney} />
           <PartnerSection onSeePairingWorks={() => openModal('partner')} />
+          <FounderSection />
+          <ReviewsSection />
           <DownloadSection onStoreSelect={handleStoreSelect} />
         </main>
       )}
