@@ -15,71 +15,49 @@ export function PartnerSection({ onSeePairingWorks }: PartnerSectionProps) {
   const { ref, visible } = useReveal<HTMLElement>(0.2);
 
   return (
-    <section
-      id="partner"
-      ref={ref}
-      className="w-full bg-[#FBE2E2] overflow-hidden"
-    >
-      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
-        {/* Left illustration seamlessly matching #FBE2E2 */}
-        <div className="lg:col-span-7 relative flex items-end justify-center lg:justify-start order-2 lg:order-1 pt-4 lg:pt-0">
-          <div className="relative w-full max-w-[780px] overflow-hidden">
-            <img
-              src="/assets/extracted/partner-scene.png"
-              alt="Partner connecting with expecting mother through Maiya with Your Journey, Health Tips, and Baby Care badges"
-              className="w-full h-auto block object-contain object-left-bottom select-none"
-              referrerPolicy="no-referrer"
-            />
-            {/* Smooth wipe reveal mask over the dotted heart curve area on scroll */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none hidden lg:block absolute left-[43.5%] top-[21%] w-[22.5%] h-[39%] bg-[#FBE2E2] heart-wipe ${
-                visible ? 'is-visible' : ''
-              }`}
-              style={{
-                maskImage: 'radial-gradient(ellipse 92% 92% at 50% 50%, black 70%, transparent 100%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 92% 92% at 50% 50%, black 70%, transparent 100%)',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Right text & steps */}
-        <div
-          className={`lg:col-span-5 px-5 sm:px-8 lg:pl-[44px] lg:pr-[92px] pt-14 pb-8 lg:py-[96px] order-1 lg:order-2 reveal-up ${
-            visible ? 'is-visible' : ''
-          }`}
-        >
-          <h2 className="font-serif text-[36px] sm:text-[44px] lg:text-[52px] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57] max-w-[460px]">
-            Bring your partner into the journey
-          </h2>
-
-          <p className="mt-5 lg:mt-6 text-[17px] lg:text-[18.5px] leading-[1.6] text-[#3B3646] max-w-[460px]">
-            Bring your partner along. Help them understand your journey and be there for you every step of the way.
+    <section id="partner" ref={ref} className="w-full overflow-hidden bg-white py-8 sm:py-10">
+      <div className="page-container">
+        <div className="relative mx-auto min-h-[610px] max-w-[1320px] overflow-hidden rounded-[28px] bg-[#FDF2F4] px-6 pb-8 pt-24 sm:px-10 sm:pb-10 min-[900px]:grid min-[900px]:grid-cols-[55fr_45fr] min-[900px]:items-center min-[900px]:px-10 min-[900px]:pb-10 min-[900px]:pt-[76px]">
+          <p className="absolute left-6 top-8 text-[16px] font-semibold uppercase tracking-[0.08em] text-[#5B7BE8] sm:left-10 sm:top-10">
+            Partner Pairing
           </p>
 
-          <ol className="mt-6 lg:mt-7 space-y-3.5">
-            {steps.map((step) => (
-              <li
-                key={step.num}
-                className="flex items-center gap-3.5 text-[16.5px] lg:text-[17.5px] leading-[1.45]"
-              >
-                <span className="font-medium text-[#5379F4] tabular-nums shrink-0">
-                  {step.num}
-                </span>
-                <span className="text-[#2D2738]">{step.label}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="flex items-center justify-center min-[900px]:h-full min-[900px]:pr-4">
+            <img
+              src="/assets/extracted/partner-pairing-illustration.png"
+              alt="Partners connecting through a heart-shaped line, with a pregnant woman holding a phone"
+              className="block h-auto max-h-[360px] w-full max-w-[600px] select-none object-contain min-[900px]:max-h-[470px]"
+              referrerPolicy="no-referrer"
+            />
+          </div>
 
-          <button
-            type="button"
-            onClick={onSeePairingWorks}
-            className="mt-7 lg:mt-8 inline-flex items-center gap-1.5 text-[15.5px] font-medium text-[#F4587F] hover:text-[#DF3E67] transition-colors cursor-pointer group"
-          >
-            <span>See How Pairing Works</span>
-            <ArrowUpRight className="w-[16px] h-[16px] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
+          <div className={`mt-8 min-[900px]:mt-0 min-[900px]:pl-8 reveal-up ${visible ? 'is-visible' : ''}`}>
+            <h2 className="max-w-[490px] font-sans text-[34px] font-bold leading-[1.15] tracking-[-0.02em] text-[#2A2340] sm:text-[44px] min-[900px]:text-[56px]">
+              Bring your partner into the journey
+            </h2>
+
+            <p className="mt-5 max-w-[490px] text-[16px] leading-[1.5] text-[#5A4A66] min-[900px]:mt-6 min-[900px]:text-[20px]">
+              Invite your partner to follow along, see how you’re feeling, know what’s coming and learn how to help. Because the best support starts with understanding.
+            </p>
+
+            <ol className="mt-6 space-y-5 min-[900px]:mt-7 min-[900px]:space-y-6">
+              {steps.map((step) => (
+                <li key={step.num} className="flex items-center gap-3 text-[16px] font-medium leading-[1.45]">
+                  <span className="shrink-0 tabular-nums text-[#5B7BE8]">{step.num}</span>
+                  <span className="text-[#2A2340]">{step.label}</span>
+                </li>
+              ))}
+            </ol>
+
+            <button
+              type="button"
+              onClick={onSeePairingWorks}
+              className="ml-5 mt-7 inline-flex items-center gap-1.5 text-[15.5px] font-medium text-[#F4577F] transition-colors hover:text-[#DF3E67] cursor-pointer group"
+            >
+              <span>See How Pairing Works</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

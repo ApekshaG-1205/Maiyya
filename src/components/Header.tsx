@@ -7,10 +7,10 @@ interface HeaderProps {
 }
 
 const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Features', href: '#features' },
-  { label: 'Partner', href: '#partner' },
+  { label: 'Home', href: '/#home' },
+  { label: 'About', href: '/#about' },
+  { label: 'Features', href: '/#features' },
+  { label: 'Partner', href: '/#partner' },
   { label: 'FAQs', href: '#faqs' },
 ];
 
@@ -42,9 +42,9 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
           : 'bg-white'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[60px] h-[74px] lg:h-[94px] flex items-center justify-between gap-8">
+      <div className="page-container h-[74px] lg:h-[94px] flex items-center justify-between gap-8">
         <a
-          href="#home"
+          href="/"
           className="inline-flex items-center gap-[14px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3666EE] rounded-lg"
           aria-label="Maiya home"
         >
@@ -95,7 +95,8 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
       </div>
 
       {menuOpen && (
-        <div className="lg:hidden border-t border-[#F0EDF6] bg-white px-5 sm:px-8 pt-4 pb-6 shadow-[0_12px_30px_rgba(46,34,64,0.08)]">
+        <div className="lg:hidden border-t border-[#F0EDF6] bg-white shadow-[0_12px_30px_rgba(46,34,64,0.08)]">
+          <div className="page-container pt-4 pb-6">
           <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
             {navLinks.map((link) => (
               <a
@@ -119,6 +120,7 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
             <span>Download App</span>
             <Download className="w-[18px] h-[18px]" strokeWidth={2} />
           </button>
+          </div>
         </div>
       )}
     </header>

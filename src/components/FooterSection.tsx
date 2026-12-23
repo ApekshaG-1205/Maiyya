@@ -17,7 +17,7 @@ export function FooterSection({
 
   return (
     <footer className="w-full bg-white pt-4 sm:pt-6 lg:pt-[34px] pb-8 lg:pb-[42px]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[60px]">
+      <div className="page-container">
         <div className="bg-[#110F16] text-white rounded-[28px] lg:rounded-[36px] px-6 sm:px-10 lg:px-[44px] pt-8 sm:pt-10 lg:pt-[40px] pb-8 lg:pb-[42px]">
           {/* Pink top accent line */}
           <div
@@ -29,7 +29,7 @@ export function FooterSection({
           <div className="mt-10 lg:mt-[48px] flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10 lg:gap-12">
             {/* White stacked Maiya logo */}
             <a
-              href="#home"
+              href="/"
               className="inline-block w-[142px] sm:w-[158px] lg:w-[172px] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5587F] rounded-lg"
               aria-label="Maiya home"
             >
@@ -85,31 +85,13 @@ export function FooterSection({
                 </h3>
                 <ul className="mt-5 space-y-4 text-[15.5px] lg:text-[16px] text-white">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('privacy')}
-                      className="hover:text-[#F5587F] transition-colors cursor-pointer text-left"
-                    >
-                      Privacy policy
-                    </button>
+                    <a href="/privacy-policy" className="hover:text-[#F5587F] transition-colors">Privacy Policy</a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('terms')}
-                      className="hover:text-[#F5587F] transition-colors cursor-pointer text-left"
-                    >
-                      Terms of use
-                    </button>
+                    <a href="/terms-of-use" className="hover:text-[#F5587F] transition-colors">Terms of Use</a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('cookies')}
-                      className="hover:text-[#F5587F] transition-colors cursor-pointer text-left"
-                    >
-                      Cookie policy
-                    </button>
+                    <a href="/cookie-policy" className="hover:text-[#F5587F] transition-colors">Cookie Policy</a>
                   </li>
                 </ul>
               </div>

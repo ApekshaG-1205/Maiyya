@@ -9,7 +9,7 @@ interface HeroSectionProps {
 export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps) {
   return (
     <section id="home" className="w-full bg-white pt-6 sm:pt-8 lg:pt-[34px] pb-12 lg:pb-[66px] overflow-x-clip">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[60px]">
+      <div className="page-container">
         {/* Top headline + avatars & store badges */}
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-7 lg:gap-8">
           <h1 className="font-serif text-[40px] sm:text-[52px] lg:text-[62px] font-normal leading-[1.12] tracking-[-0.015em] text-[#2E2240] max-w-[780px]">

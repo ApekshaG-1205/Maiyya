@@ -181,7 +181,7 @@ function JourneyCard({
         {!reverse ? (
           <>
             {/* Text Left */}
-            <div className="col-span-5 pl-[62px] pr-2 pb-4 self-center">
+            <div className="col-span-5 pl-10 pr-5 pb-4 self-center">
               <h3 className="font-serif text-[50px] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57]">
                 {title}
               </h3>
@@ -213,7 +213,7 @@ function JourneyCard({
                 <img
                   src="/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png"
                   alt={`Maiya app screen for ${title}`}
-                  className={`w-[348px] max-w-none h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${phoneMotionClass}`}
+                  className={`w-full max-w-[300px] h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${phoneMotionClass}`}
                   referrerPolicy="no-referrer"
                 />
               </div>
@@ -268,7 +268,7 @@ function JourneyCard({
             </div>
 
             {/* Text Right */}
-            <div className="col-span-5 pl-[56px] pr-[58px] pb-6 self-center">
+            <div className="col-span-5 pl-10 pr-10 pb-6 self-center">
               <h3 className="font-serif text-[50px] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57]">
                 {title}
               </h3>
@@ -289,7 +289,7 @@ function JourneyCard({
       </div>
 
       {/* Tablet / Mobile single-column stack: text -> phone -> illustration */}
-      <div className="lg:hidden relative z-10 flex flex-col items-center text-center px-6 sm:px-10 pt-10 pb-0">
+      <div className="lg:hidden relative z-10 flex flex-col items-center text-center px-5 sm:px-8 pt-10 pb-0">
         <div className="max-w-[460px]">
           <h3 className="font-serif text-[34px] sm:text-[42px] font-normal leading-[1.14] text-[#262E57]">
             {title}
@@ -334,7 +334,7 @@ export function JourneysSection({ onSelectJourney }: JourneysSectionProps) {
 
   return (
     <section id="features" className="w-full bg-white pt-14 sm:pt-16 lg:pt-[62px] pb-16 sm:pb-20 lg:pb-[104px]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[60px]">
+      <div className="page-container">
         <h2
           ref={ref}
           className={`font-serif text-[30px] sm:text-[36px] lg:text-[40px] font-normal leading-[1.2] tracking-[-0.01em] text-[#2E2240] mb-10 lg:mb-[64px] reveal-up ${
@@ -361,7 +361,7 @@ export function JourneysSection({ onSelectJourney }: JourneysSectionProps) {
             flowerPosition="top-right"
             phoneOffsetClass="translate-y-[26px] translate-x-[58px]"
             phoneShadowOffsetClass="translate-x-[48px]"
-            illustrationClass="w-[290px] max-w-none translate-x-[6px] translate-y-[4px]"
+            illustrationClass="w-[290px] max-w-full translate-x-[6px] translate-y-[4px]"
             particles={[
               { top: '22%', left: '46%', size: 4, delay: '-1s', color: 'rgba(255,255,255,0.9)' },
               { top: '34%', left: '78%', size: 3.5, delay: '-4.2s', color: 'rgba(139,108,246,0.45)' },
@@ -388,7 +388,7 @@ export function JourneysSection({ onSelectJourney }: JourneysSectionProps) {
             flowerPosition="bottom-right"
             phoneOffsetClass="translate-y-[30px] -translate-x-[38px]"
             phoneShadowOffsetClass="-translate-x-[40px]"
-            illustrationClass="w-[345px] max-w-none -translate-x-[18px] translate-y-[18px]"
+            illustrationClass="w-[345px] max-w-full -translate-x-[18px] translate-y-[18px]"
             particles={[
               { top: '20%', left: '24%', size: 3.5, delay: '-2s', color: 'rgba(255,255,255,0.9)' },
               { top: '58%', left: '26%', size: 3, delay: '-5.5s', color: 'rgba(244,88,127,0.4)' },
@@ -414,7 +414,7 @@ export function JourneysSection({ onSelectJourney }: JourneysSectionProps) {
             flowerPosition="top-left"
             phoneOffsetClass="translate-y-[28px] translate-x-[26px]"
             phoneShadowOffsetClass="translate-x-[22px]"
-            illustrationClass="w-[318px] max-w-none -translate-x-[10px] translate-y-[4px]"
+            illustrationClass="w-[318px] max-w-full -translate-x-[10px] translate-y-[4px]"
             particles={[
               { top: '24%', left: '22%', size: 3.5, delay: '-1.5s', color: 'rgba(255,255,255,0.92)' },
               { top: '28%', left: '72%', size: 4, delay: '-4.8s', color: 'rgba(83,121,244,0.38)' },

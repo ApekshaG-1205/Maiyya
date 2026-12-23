@@ -7,6 +7,7 @@ import { PartnerSection } from './components/PartnerSection';
 import { DownloadSection } from './components/DownloadSection';
 import { FooterSection } from './components/FooterSection';
 import { InfoModal, type ModalContent } from './components/InfoModal';
+import { getPolicyForPath, PolicyPage } from './components/PolicyPage';
 
 const MODAL_CONTENT: Record<string, ModalContent> = {
   download: {
@@ -139,6 +140,7 @@ const MODAL_CONTENT: Record<string, ModalContent> = {
 };
 
 export default function App() {
+  const policy = getPolicyForPath(window.location.pathname);
   const [activeModal, setActiveModal] = useState<ModalContent | null>(null);
   const [storeNotice, setStoreNotice] = useState<string | null>(null);
 
@@ -163,16 +165,20 @@ export default function App() {
         onOpenFaqs={() => openModal('faqs')}
       />
 
-      <main>
-        <HeroSection
-          onStoreSelect={handleStoreSelect}
-          onBeginJourney={() => openModal('download')}
-        />
-        <PurposeSection />
-        <JourneysSection onSelectJourney={handleSelectJourney} />
-        <PartnerSection onSeePairingWorks={() => openModal('partner')} />
-        <DownloadSection onStoreSelect={handleStoreSelect} />
-      </main>
+      {policy ? (
+        <PolicyPage policy={policy} />
+      ) : (
+        <main>
+          <HeroSection
+            onStoreSelect={handleStoreSelect}
+            onBeginJourney={() => openModal('download')}
+          />
+          <PurposeSection />
+          <JourneysSection onSelectJourney={handleSelectJourney} />
+          <PartnerSection onSeePairingWorks={() => openModal('partner')} />
+          <DownloadSection onStoreSelect={handleStoreSelect} />
+        </main>
+      )}
 
       <FooterSection
         onOpenFaqs={() => openModal('faqs')}
@@ -180,7 +186,7 @@ export default function App() {
         onOpenLegal={(kind) => openModal(kind)}
       />
 
-      <InfoModal
+      {!policy && <InfoModal
         modal={activeModal}
         onClose={() => {
           setActiveModal(null);
@@ -188,7 +194,7 @@ export default function App() {
         }}
         onStoreSelect={handleStoreSelect}
         storeNotice={storeNotice}
-      />
+      />}
     </div>
   );
 }

@@ -39,6 +39,30 @@
   }
 }
 
+/* Shared page grid: all full-width sections use the same centered content edge. */
+@layer components {
+  .page-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4.1667vw, 60px);
+  }
+
+  .policy-prose-text,
+  .policy-prose-list {
+    text-align: left;
+    hyphens: manual;
+  }
+
+  @media (min-width: 768px) {
+    .policy-prose-text,
+    .policy-prose-list {
+      text-align: justify;
+      hyphens: auto;
+    }
+  }
+}
+
 /* Subtle motion keyframes (compositor-only) */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px); }

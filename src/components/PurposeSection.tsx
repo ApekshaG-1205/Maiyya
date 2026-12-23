@@ -9,7 +9,7 @@ export function PurposeSection() {
       ref={ref}
       className="w-full bg-[#FAFAFA] py-16 sm:py-20 lg:py-[92px]"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[102px]">
+      <div className="page-container">
         <div
           className={`grid grid-cols-1 lg:grid-cols-[310px_1fr] items-start gap-4 lg:gap-10 reveal-up ${
             visible ? 'is-visible' : ''

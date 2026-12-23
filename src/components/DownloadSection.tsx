@@ -10,7 +10,7 @@ export function DownloadSection({ onStoreSelect }: DownloadSectionProps) {
 
   return (
     <section className="w-full bg-white py-10 sm:py-12 lg:py-[42px]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[60px]">
+      <div className="page-container">
         <div
           ref={ref}
           className={`download-gradient-surface rounded-[28px] lg:rounded-[34px] px-6 sm:px-10 lg:px-[46px] py-10 lg:py-0 lg:h-[440px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-4 transition-transform duration-300 ease-out hover:-translate-y-0.5 reveal-up ${
