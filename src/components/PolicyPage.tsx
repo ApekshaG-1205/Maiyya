@@ -42,7 +42,7 @@ export function PolicyPage({ policy }: { policy: PolicyKey }) {
   const meta = policyMeta[policy];
 
   return (
-    <main className="policy-page page-container py-12 sm:py-16 lg:py-20">
+    <main className="policy-page page-container py-10 sm:py-14 lg:py-16">
       <article className="w-full text-[#2E2240]">
         {blocks.map((block, index) => {
           if (block.type === 'table') {

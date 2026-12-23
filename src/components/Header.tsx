@@ -59,8 +59,8 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
           </span>
         </a>
 
-        <div className="hidden lg:flex items-center gap-[48px] shrink-0">
-          <nav className="flex items-center gap-[48px]" aria-label="Main navigation">
+        <div className="hidden lg:flex items-center gap-7 xl:gap-[44px] shrink-0">
+          <nav className="flex items-center gap-7 xl:gap-[44px]" aria-label="Main navigation">
             {navLinks.map((link) => (
               <a
                 key={link.label}

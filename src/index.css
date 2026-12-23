@@ -25,12 +25,12 @@
     background-color: #FFFFFF;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     margin: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #FFFFFF;
   }
 
@@ -43,9 +43,9 @@
 @layer components {
   .page-container {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1760px;
     margin-inline: auto;
-    padding-inline: clamp(20px, 4.1667vw, 60px);
+    padding-inline: clamp(16px, 2.25vw, 40px);
   }
 
   .policy-prose-text,
@@ -304,6 +304,123 @@
   will-change: transform;
 }
 
+/* =========================================================
+   Interactive Overlapping Card Stack (Maiya Journeys)
+   Scroll-driven layered depth + GlassIcons optical bevel:
+   tilted pastel backing plates, frosted rim highlights,
+   inner edge shade, and dynamic pointer specular light.
+   ========================================================= */
+.journey-stack-stage {
+  perspective: 1800px;
+  perspective-origin: 50% 44%;
+  transform-style: preserve-3d;
+}
+
+.journey-card-slot {
+  will-change: transform, opacity;
+  transform-origin: 50% 12%;
+}
+
+.journey-glass-plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  transform-origin: 100% 100%;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .journey-glass-plate {
+    border-radius: 34px;
+  }
+}
+
+.journey-stack-card {
+  transform-origin: 50% 12%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 26px 64px -22px rgba(46, 34, 64, 0.16),
+    0 8px 22px -8px rgba(46, 34, 64, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 1px 0 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.34);
+}
+
+/* Curved frosted edge rim + soft bottom/corner inner shade */
+.journey-glass-rim {
+  background:
+    linear-gradient(
+      142deg,
+      rgba(255, 255, 255, 0.58) 0%,
+      rgba(255, 255, 255, 0.12) 26%,
+      rgba(255, 255, 255, 0) 52%,
+      rgba(46, 34, 64, 0.035) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.62),
+    inset 0 14px 36px rgba(255, 255, 255, 0.36),
+    inset 0 -18px 42px rgba(46, 34, 64, 0.045);
+  pointer-events: none;
+}
+
+/* Subtle pointer-tracked specular highlight across the frosted glass surface */
+.journey-glass-specular {
+  background: radial-gradient(
+    520px circle at var(--glass-lx, 24%) var(--glass-ly, 18%),
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 32%,
+    rgba(255, 255, 255, 0) 64%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Soft pastel dispersion sheen that appears strictly while moving fast */
+.journey-dispersion-sheen {
+  background: linear-gradient(
+    112deg,
+    rgba(139, 108, 246, 0.22) 0%,
+    rgba(244, 88, 127, 0.16) 36%,
+    rgba(255, 255, 255, 0.28) 52%,
+    rgba(83, 121, 244, 0.18) 72%,
+    rgba(139, 108, 246, 0.14) 100%
+  );
+  mix-blend-mode: soft-light;
+  will-change: opacity, transform;
+}
+
+/* Subtle rolling digit reel counter (inspired by FlexCarousel) */
+.flex-digits {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.flex-digit {
+  display: inline-block;
+  height: 1.05em;
+  line-height: 1.05em;
+  overflow: hidden;
+}
+
+.flex-digit-reel {
+  display: flex;
+  flex-direction: column;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.flex-digit-reel span {
+  height: 1.05em;
+  line-height: 1.05em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -329,9 +446,14 @@
     animation: none !important;
   }
 
+  .parallax-layer,
+  .flex-digit-reel,
+  .journey-glass-specular {
+    transition: none !important;
+  }
+
   .parallax-layer {
     transform: none !important;
-    transition: none !important;
   }
 
   .reveal-up {

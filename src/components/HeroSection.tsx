@@ -8,11 +8,11 @@ interface HeroSectionProps {
 
 export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps) {
   return (
-    <section id="home" className="w-full bg-white pt-6 sm:pt-8 lg:pt-[34px] pb-12 lg:pb-[66px] overflow-x-clip">
+    <section id="home" className="w-full bg-white pt-5 sm:pt-7 lg:pt-[28px] pb-10 lg:pb-[52px] overflow-x-clip">
       <div className="page-container">
         {/* Top headline + avatars & store badges */}
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-7 lg:gap-8">
-          <h1 className="font-serif text-[40px] sm:text-[52px] lg:text-[62px] font-normal leading-[1.12] tracking-[-0.015em] text-[#2E2240] max-w-[780px]">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-7 lg:gap-10">
+          <h1 className="font-serif text-[40px] sm:text-[52px] lg:text-[62px] font-normal leading-[1.12] tracking-[-0.015em] text-[#2E2240] max-w-[860px]">
             Every step of motherhood,
             <br className="hidden sm:inline" /> with{' '}
             <span className="text-[#F4587F]">Maiya</span>.
@@ -92,7 +92,7 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
             {/* Inner 3-zone grid */}
             <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-[1fr_290px_1fr] items-center lg:items-start gap-8 lg:gap-0">
               {/* Left copy */}
-              <div className="lg:pt-[58px] lg:pl-[30px] max-w-[340px]">
+              <div className="lg:pt-[58px] lg:pl-[44px] max-w-[400px]">
                 <p className="text-[17px] lg:text-[18px] leading-[1.48] text-[#4E485A]">
                   Every little change, every new beginning. Maiya is here with you, every step of the way.
                 </p>
@@ -118,7 +118,7 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
               <div className="hidden lg:block" aria-hidden="true" />
 
               {/* Right copy */}
-              <div className="lg:pt-[84px] lg:pl-[46px] lg:pr-[34px] max-w-[360px] lg:justify-self-end">
+              <div className="lg:pt-[84px] lg:pl-[40px] lg:pr-[44px] max-w-[410px] lg:justify-self-end">
                 <h2 className="font-serif text-[38px] sm:text-[42px] lg:text-[46px] font-normal leading-[1.06] tracking-[-0.015em] text-[#2E2240]">
                   Growing
                   <br />

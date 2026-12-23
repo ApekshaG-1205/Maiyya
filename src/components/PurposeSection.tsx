@@ -7,11 +7,11 @@ export function PurposeSection() {
     <section
       id="about"
       ref={ref}
-      className="w-full bg-[#FAFAFA] py-16 sm:py-20 lg:py-[92px]"
+      className="w-full bg-[#FAFAFA] py-14 sm:py-16 lg:py-[76px]"
     >
       <div className="page-container">
         <div
-          className={`grid grid-cols-1 lg:grid-cols-[310px_1fr] items-start gap-4 lg:gap-10 reveal-up ${
+          className={`grid grid-cols-1 lg:grid-cols-[260px_1fr] xl:grid-cols-[310px_1fr] items-start gap-4 lg:gap-10 reveal-up ${
             visible ? 'is-visible' : ''
           }`}
         >
@@ -23,7 +23,7 @@ export function PurposeSection() {
             <h2 className="font-sans text-[32px] sm:text-[38px] lg:text-[44px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#231D35]">
               Your wellbeing matters, too.
             </h2>
-            <p className="mt-3.5 lg:mt-4 text-[17px] lg:text-[18.5px] leading-[1.55] text-[#3E3A47] max-w-[780px]">
+            <p className="mt-3.5 lg:mt-4 text-[17px] lg:text-[18.5px] leading-[1.55] text-[#3E3A47] max-w-[920px]">
               For every mother-to-be, Maiya makes room for your needs as you prepare for your baby.
             </p>
           </div>

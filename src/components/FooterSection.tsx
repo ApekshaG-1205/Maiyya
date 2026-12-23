@@ -16,9 +16,9 @@ export function FooterSection({
   };
 
   return (
-    <footer className="w-full bg-white pt-4 sm:pt-6 lg:pt-[34px] pb-8 lg:pb-[42px]">
+    <footer className="w-full bg-white pt-6 sm:pt-8 lg:pt-[34px] pb-8 lg:pb-[40px]">
       <div className="page-container">
-        <div className="bg-[#110F16] text-white rounded-[28px] lg:rounded-[36px] px-6 sm:px-10 lg:px-[44px] pt-8 sm:pt-10 lg:pt-[40px] pb-8 lg:pb-[42px]">
+        <div className="bg-[#110F16] text-white rounded-[28px] lg:rounded-[34px] px-6 sm:px-10 lg:px-[44px] pt-8 sm:pt-10 lg:pt-[40px] pb-8 lg:pb-[40px]">
           {/* Pink top accent line */}
           <div
             aria-hidden="true"
@@ -42,7 +42,7 @@ export function FooterSection({
             </a>
 
             {/* Link columns */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 sm:gap-x-14 lg:gap-x-[112px] gap-y-8 lg:pr-[48px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 sm:gap-x-14 lg:gap-x-[96px] xl:gap-x-[132px] gap-y-8">
               <div>
                 <h3 className="text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.08em] text-[#D7D4E6]">
                   Explore
