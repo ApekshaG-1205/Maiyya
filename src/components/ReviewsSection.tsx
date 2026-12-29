@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
 import { useReveal } from '../hooks/useReveal';
 
 type ReviewStore = 'Google Play Store' | 'App Store';
@@ -55,6 +55,37 @@ export const USER_REVIEWS: ReviewItem[] = [
   },
 ];
 
+// React Bits LogoLoop motion engine constants
+const SMOOTH_TAU = 0.25;
+const GLIDE_TAU = 0.8;
+const DRAG_THRESHOLD = 6;
+const MAX_FLING = 3200;
+const INTRO_TIME = 0.7;
+const INTRO_STAGGER = 0.45;
+const LOOP_SPEED = 46; // gentle readable pace (px/s)
+const LOOP_GAP = 28;
+const FADE_OUT_WIDTH = 0.08;
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+
+const buildFadeMask = (size: number) => {
+  const span = clamp(size, 0, 0.5) * 100;
+  if (span <= 0) return undefined;
+  const stops: string[] = [];
+  for (let i = 0; i <= 12; i++) {
+    stops.push(`rgba(0,0,0,${smootherstep(i / 12).toFixed(4)}) ${((span * i) / 12).toFixed(3)}%`);
+  }
+  for (let i = 12; i >= 0; i--) {
+    stops.push(`rgba(0,0,0,${smootherstep(i / 12).toFixed(4)}) ${(100 - (span * i) / 12).toFixed(3)}%`);
+  }
+  return `linear-gradient(to right, ${stops.join(', ')})`;
+};
+
 function GoldStar({ filled = true }: { filled?: boolean }) {
   return (
     <svg
@@ -87,57 +118,501 @@ function StoreMiniIcon({ store }: { store: ReviewStore }) {
   );
 }
 
+function ReviewCardContent({ review, extraClass = '' }: { review: ReviewItem; extraClass?: string }) {
+  return (
+    <article
+      className={`relative flex flex-col justify-between bg-white rounded-[22px] lg:rounded-[24px] p-6 sm:p-7 lg:p-[clamp(20px,2.8svh,28px)] border border-[#F3EFF8] shadow-[0_14px_38px_rgba(46,34,64,0.06)] overflow-hidden transition-shadow duration-300 ${extraClass}`}
+    >
+      {/* Soft wave shape in bottom-right corner */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 180 120"
+        fill="none"
+        preserveAspectRatio="none"
+        className="pointer-events-none select-none absolute bottom-0 right-0 w-[165px] h-[112px]"
+      >
+        <path
+          d="M0 120 C42 120, 56 88, 92 78 C128 68, 152 46, 180 10 L180 120 Z"
+          fill={review.waveTone === 'lilac' ? '#F0DFFA' : '#FCE0EA'}
+        />
+      </svg>
+
+      <div className="relative z-10">
+        {/* Header: avatar + name/time + 5 gold stars */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <img
+              src={review.avatar}
+              alt={review.name}
+              draggable={false}
+              className="w-[50px] h-[50px] lg:w-[54px] lg:h-[54px] rounded-full object-cover shrink-0 bg-[#F5F4FD]"
+              referrerPolicy="no-referrer"
+            />
+            <div className="min-w-0">
+              <h3 className="text-[16.5px] lg:text-[17px] font-semibold leading-[1.25] text-[#262E57] truncate">
+                {review.name}
+              </h3>
+              <p className="mt-0.5 text-[13.5px] lg:text-[14px] text-[#7D768D]">
+                {review.timeAgo}
+              </p>
+            </div>
+          </div>
+
+          <div
+            className="flex items-center gap-0.5 sm:gap-1 shrink-0"
+            aria-label={`${review.rating} out of 5 stars`}
+          >
+            {Array.from({ length: 5 }).map((_, starIdx) => (
+              <GoldStar key={starIdx} filled={starIdx < review.rating} />
+            ))}
+          </div>
+        </div>
+
+        {/* Quote */}
+        <p className="mt-5 lg:mt-[clamp(14px,2.4svh,24px)] text-[15px] sm:text-[15.5px] lg:text-[clamp(15px,min(1.2vw,2.2svh),16.5px)] leading-[1.52] text-[#2A2444]">
+          &ldquo;{review.quote}&rdquo;
+        </p>
+      </div>
+
+      {/* Store attribution */}
+      <div className="relative z-10 mt-6 lg:mt-[clamp(16px,2.6svh,28px)] flex items-center gap-2 text-[14px] font-medium text-[#5A47D6]">
+        <StoreMiniIcon store={review.store} />
+        <span>{review.store}</span>
+      </div>
+    </article>
+  );
+}
+
+interface LoopController {
+  seekToIndex: (index: number) => void;
+}
+
 export function ReviewsSection() {
   const { ref, visible } = useReveal<HTMLElement>(0.15);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const loopCtrlRef = useRef<LoopController | null>(null);
 
-  const scrollToSlide = useCallback((index: number) => {
-    setActiveIndex(index);
-    const track = trackRef.current;
-    if (!track) return;
-    const child = track.children[index] as HTMLElement | undefined;
-    if (!child) return;
-    const left = child.offsetLeft - (track.clientWidth - child.offsetWidth) / 2;
-    track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-  }, []);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [copiesLayout, setCopiesLayout] = useState({ copies: 3, primary: 1 });
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const maskImage = useMemo(() => buildFadeMask(FADE_OUT_WIDTH), []);
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
 
-    const handleScroll = () => {
-      if (window.innerWidth >= 1024) return;
-      const center = track.scrollLeft + track.clientWidth / 2;
-      let closestIdx = 0;
-      let closestDist = Number.POSITIVE_INFINITY;
-      Array.from(track.children).forEach((el, idx) => {
-        const card = el as HTMLElement;
-        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-        const dist = Math.abs(cardCenter - center);
-        if (dist < closestDist) {
-          closestDist = dist;
-          closestIdx = idx;
-        }
-      });
-      setActiveIndex(closestIdx);
+  // React Bits LogoLoop seamless marquee engine adapted for the three live review cards
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    const track = trackRef.current;
+    if (!root || !track || reducedMotion) return;
+
+    const st = {
+      offset: 0,
+      velocity: 0,
+      period: 0,
+      length: 0,
+      lead: 0,
+      items: [] as { el: HTMLElement; copy: number; index: number; center: number; size: number }[],
+      snaps: [] as number[],
+      hovered: false,
+      focused: false,
+      drag: null as null | {
+        id: number;
+        x: number;
+        y: number;
+        active: boolean;
+        samples: [number, number][];
+        anchor: number;
+        offset: number;
+      },
+      glide: false,
+      suppressUntil: 0,
+      pressedAt: -1e9,
+      seek: null as null | { from: number; delta: number; t: number; dur: number },
+      visible: typeof IntersectionObserver === 'undefined',
+      introStart: -1,
+      introDone: false,
+      raf: 0,
+      last: 0,
+      destroyed: false,
+      lastActiveIndex: 0,
+      layoutCopies: copiesLayout.copies,
+      layoutPrimary: copiesLayout.primary,
     };
 
-    track.addEventListener('scroll', handleScroll, { passive: true });
-    return () => track.removeEventListener('scroll', handleScroll);
+    const collect = () => {
+      const collected: typeof st.items = [];
+      Array.from(track.children).forEach((list, copy) => {
+        Array.from(list.children).forEach((el, index) => {
+          collected.push({
+            el: el as HTMLElement,
+            copy,
+            index,
+            center: 0,
+            size: 0,
+          });
+        });
+      });
+      st.items = collected;
+    };
+
+    const clearItemIntro = () => {
+      for (const it of st.items) {
+        it.el.style.opacity = '';
+        it.el.style.transform = '';
+      }
+    };
+
+    const measure = () => {
+      const lists = track.children;
+      if (!lists.length || !st.items.length) {
+        st.period = 0;
+        return;
+      }
+
+      track.style.transform = 'none';
+      const rootRect = root.getBoundingClientRect();
+      const trackRect = track.getBoundingClientRect();
+      const origin = trackRect.left;
+      const k = root.offsetWidth ? rootRect.width / root.offsetWidth || 1 : 1;
+
+      for (const it of st.items) {
+        const r = it.el.getBoundingClientRect();
+        it.center = (r.left + r.width / 2 - origin) / k;
+        it.size = r.width / k;
+      }
+
+      const a = lists[0].getBoundingClientRect();
+      const b = lists[1] ? lists[1].getBoundingClientRect() : null;
+      st.period = (b ? b.left - a.left : a.width) / k;
+      st.length = root.clientWidth;
+
+      const firstList = st.items.filter((it) => it.copy === 0);
+      st.snaps = firstList.map((it) => it.center);
+
+      if (st.period <= 0) return;
+
+      const neededCopies = Math.max(3, Math.ceil((st.length * 2.2) / st.period) + 2);
+      const primary = Math.floor(neededCopies / 2);
+      st.lead = primary * st.period;
+
+      if (neededCopies !== st.layoutCopies || primary !== st.layoutPrimary) {
+        st.layoutCopies = neededCopies;
+        st.layoutPrimary = primary;
+        setCopiesLayout({ copies: neededCopies, primary });
+      }
+    };
+
+    const render = (now: number) => {
+      if (st.period <= 0) return;
+      const half = st.length / 2;
+      const T = -st.offset - st.lead;
+      track.style.transform = `translate3d(${T.toFixed(2)}px, 0px, 0px)`;
+
+      const introRunning = st.introStart >= 0;
+      const elapsed = introRunning ? (now - st.introStart) / 1000 : 0;
+
+      let bestIdx = 0;
+      let bestDist = Infinity;
+
+      for (const it of st.items) {
+        const u = T + it.center - half;
+        const dist = Math.abs(u);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = it.index;
+        }
+        if (introRunning) {
+          const pos = clamp((u + half) / Math.max(1, st.length), 0, 1);
+          const e = easeOut(clamp((elapsed - pos * INTRO_STAGGER) / INTRO_TIME, 0, 1));
+          it.el.style.opacity = e.toFixed(3);
+          it.el.style.transform = `translate3d(0px, ${((1 - e) * 16).toFixed(2)}px, 0px)`;
+        }
+      }
+
+      if (bestIdx !== st.lastActiveIndex) {
+        st.lastActiveIndex = bestIdx;
+        setActiveIndex(bestIdx);
+      }
+    };
+
+    const frame = (now: number) => {
+      st.raf = 0;
+      if (st.destroyed || st.period <= 0) return;
+
+      const dt = st.last ? clamp((now - st.last) / 1000, 0, 0.1) : 0;
+      st.last = now;
+      const P = st.period;
+      let busy = false;
+
+      if (st.introStart === -1 && !st.introDone && st.visible) {
+        st.introStart = now;
+        root.removeAttribute('data-intro');
+      }
+
+      if (st.introStart >= 0) {
+        if ((now - st.introStart) / 1000 >= INTRO_TIME + INTRO_STAGGER) {
+          st.introStart = -2;
+          st.introDone = true;
+          clearItemIntro();
+        } else {
+          busy = true;
+        }
+      }
+
+      const paused = st.hovered || st.focused;
+      const target = paused ? 0 : LOOP_SPEED;
+
+      if (st.drag?.active) {
+        busy = true;
+      } else if (st.seek) {
+        st.seek.t = Math.min(1, st.seek.t + dt / st.seek.dur);
+        st.offset = st.seek.from + st.seek.delta * easeInOut(st.seek.t);
+        st.velocity = 0;
+        if (st.seek.t >= 1) st.seek = null;
+        busy = true;
+      } else {
+        const tau = st.glide ? GLIDE_TAU : SMOOTH_TAU;
+        st.velocity += (target - st.velocity) * (1 - Math.exp(-dt / tau));
+        if (st.glide && Math.abs(st.velocity - target) < 2) st.glide = false;
+        if (Math.abs(st.velocity - target) < 0.01) st.velocity = target;
+        st.offset += st.velocity * dt;
+        if (st.velocity !== 0 || target !== 0) busy = true;
+      }
+
+      if (!st.focused && !st.seek && !st.drag?.active) {
+        const wrapped = ((st.offset % P) + P) % P;
+        st.offset = wrapped;
+      }
+
+      render(now);
+
+      if (busy && st.visible && !st.destroyed) {
+        st.raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const wake = () => {
+      if (st.raf || st.destroyed || !st.visible) return;
+      st.last = 0;
+      st.raf = requestAnimationFrame(frame);
+    };
+
+    const seekToIndex = (index: number) => {
+      if (st.period <= 0 || !st.snaps[index]) return;
+      const P = st.period;
+      const base = st.length / 2 + st.lead;
+      const targetRaw = st.snaps[index] - base;
+      const nearest = targetRaw + P * Math.round((st.offset - targetRaw) / P);
+      const delta = nearest - st.offset;
+      st.seek = {
+        from: st.offset,
+        delta,
+        t: 0,
+        dur: clamp(0.45 + Math.abs(delta) / 1400, 0.45, 0.85),
+      };
+      st.glide = false;
+      wake();
+    };
+
+    loopCtrlRef.current = { seekToIndex };
+
+    const localX = (e: PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      return e.clientX - r.left;
+    };
+
+    const onEnter = () => {
+      st.hovered = true;
+      wake();
+    };
+    const onLeave = () => {
+      st.hovered = false;
+      wake();
+    };
+    const onDown = (e: PointerEvent) => {
+      st.pressedAt = performance.now();
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      st.drag = {
+        id: e.pointerId,
+        x: localX(e),
+        y: e.clientY,
+        active: false,
+        samples: [],
+        anchor: 0,
+        offset: 0,
+      };
+    };
+    const onMove = (e: PointerEvent) => {
+      const d = st.drag;
+      if (!d || e.pointerId !== d.id) return;
+      const along = localX(e) - d.x;
+      const across = e.clientY - d.y;
+      if (!d.active) {
+        if (Math.abs(along) < DRAG_THRESHOLD) return;
+        if (Math.abs(across) > Math.abs(along)) {
+          st.drag = null;
+          return;
+        }
+        d.active = true;
+        d.anchor = along;
+        d.offset = st.offset;
+        st.seek = null;
+        st.glide = false;
+        st.velocity = 0;
+        try {
+          root.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+        root.setAttribute('data-dragging', '');
+      }
+      const next = d.offset - (along - d.anchor);
+      const P = st.period || 1;
+      st.offset = ((next % P) + P) % P;
+      d.offset += st.offset - next;
+      const now = performance.now();
+      d.samples.push([now, along]);
+      while (d.samples.length > 2 && now - d.samples[0][0] > 100) d.samples.shift();
+      wake();
+    };
+    const endDrag = (e: PointerEvent, cancelled: boolean) => {
+      const d = st.drag;
+      if (!d || e.pointerId !== d.id) return;
+      st.drag = null;
+      if (!d.active) return;
+      root.removeAttribute('data-dragging');
+      try {
+        root.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      const now = performance.now();
+      st.suppressUntil = now + 350;
+      let v = 0;
+      const s = d.samples;
+      if (!cancelled && s.length > 1) {
+        const [t0, a0] = s[0];
+        const [t1, a1] = s[s.length - 1];
+        if (t1 > t0 && now - t1 < 80) {
+          v = clamp((-(a1 - a0) / (t1 - t0)) * 1000, -MAX_FLING, MAX_FLING);
+        }
+      }
+      st.velocity = v;
+      st.glide = Math.abs(v) > 30;
+      wake();
+    };
+    const onUp = (e: PointerEvent) => endDrag(e, false);
+    const onCancel = (e: PointerEvent) => endDrag(e, true);
+    const onClick = (e: MouseEvent) => {
+      if (performance.now() < st.suppressUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        st.suppressUntil = 0;
+      }
+    };
+    const onDragStart = (e: DragEvent) => e.preventDefault();
+    const onFocusIn = () => {
+      if (performance.now() - st.pressedAt < 800) return;
+      st.focused = true;
+      wake();
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (root.contains(e.relatedTarget as Node | null)) return;
+      st.focused = false;
+      wake();
+    };
+
+    root.addEventListener('pointerenter', onEnter);
+    root.addEventListener('pointerleave', onLeave);
+    root.addEventListener('pointerdown', onDown);
+    root.addEventListener('pointermove', onMove);
+    root.addEventListener('pointerup', onUp);
+    root.addEventListener('pointercancel', onCancel);
+    root.addEventListener('lostpointercapture', onCancel);
+    root.addEventListener('click', onClick, true);
+    root.addEventListener('dragstart', onDragStart);
+    root.addEventListener('focusin', onFocusIn);
+    root.addEventListener('focusout', onFocusOut);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        measure();
+        if (st.period > 0) render(performance.now());
+        wake();
+      });
+      resizeObserver.observe(root);
+    }
+
+    let intersection: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersection = new IntersectionObserver(
+        (entries) => {
+          st.visible = entries[entries.length - 1].isIntersecting;
+          if (st.visible) wake();
+        },
+        { threshold: 0.08 }
+      );
+      intersection.observe(root);
+    }
+
+    const onVisibility = () => {
+      if (!document.hidden) wake();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    collect();
+    measure();
+    if (st.period > 0) {
+      render(performance.now());
+      wake();
+    }
+
+    return () => {
+      st.destroyed = true;
+      loopCtrlRef.current = null;
+      if (st.raf) cancelAnimationFrame(st.raf);
+      root.removeEventListener('pointerenter', onEnter);
+      root.removeEventListener('pointerleave', onLeave);
+      root.removeEventListener('pointerdown', onDown);
+      root.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointerup', onUp);
+      root.removeEventListener('pointercancel', onCancel);
+      root.removeEventListener('lostpointercapture', onCancel);
+      root.removeEventListener('click', onClick, true);
+      root.removeEventListener('dragstart', onDragStart);
+      root.removeEventListener('focusin', onFocusIn);
+      root.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('visibilitychange', onVisibility);
+      resizeObserver?.disconnect();
+      intersection?.disconnect();
+    };
+  }, [reducedMotion, copiesLayout.copies, copiesLayout.primary]);
+
+  const handleDotClick = useCallback((index: number) => {
+    setActiveIndex(index);
+    loopCtrlRef.current?.seekToIndex(index);
   }, []);
 
   return (
     <section
       id="reviews"
       ref={ref}
-      className="relative w-full bg-white pt-16 sm:pt-20 lg:pt-[86px] pb-12 sm:pb-16 lg:pb-[74px] overflow-x-clip"
+      className="section-screen relative w-full bg-white pt-16 sm:pt-20 pb-12 sm:pb-16 lg:py-[clamp(20px,4svh,56px)] overflow-x-clip"
     >
       <div className="page-container relative">
         {/* Heading + purple accent strokes + rating pill */}
         <div className={`relative flex flex-col items-center text-center reveal-up ${visible ? 'is-visible' : ''}`}>
           <div className="relative inline-block">
-            <h2 className="font-serif text-[32px] sm:text-[44px] lg:text-[56px] font-normal leading-[1.15] tracking-[-0.015em] text-[#262E57]">
+            <h2 className="font-serif text-[32px] sm:text-[44px] lg:text-[clamp(36px,min(3.8vw,6.2svh),56px)] font-normal leading-[1.15] tracking-[-0.015em] text-[#262E57]">
               What users love about{' '}
               <span className="italic text-[#F4587F]">Maiya</span>
             </h2>
@@ -149,29 +624,14 @@ export function ReviewsSection() {
               fill="none"
               className="hidden md:block pointer-events-none select-none absolute -right-[74px] lg:-right-[112px] top-[12px] lg:top-[22px] w-[46px] lg:w-[62px] h-auto"
             >
-              <path
-                d="M14 26 L18 6"
-                stroke="#A874EE"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M32 34 L48 16"
-                stroke="#A16AEB"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M38 50 L60 44"
-                stroke="#C59AF7"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-              />
+              <path d="M14 26 L18 6" stroke="#A874EE" strokeWidth="5.5" strokeLinecap="round" />
+              <path d="M32 34 L48 16" stroke="#A16AEB" strokeWidth="5.5" strokeLinecap="round" />
+              <path d="M38 50 L60 44" stroke="#C59AF7" strokeWidth="5.5" strokeLinecap="round" />
             </svg>
           </div>
 
           {/* Pink rating pill */}
-          <div className="mt-6 lg:mt-7 inline-flex items-center gap-2.5 sm:gap-3 rounded-full bg-[#F5587F] px-5 sm:px-7 py-2.5 sm:py-3 text-white shadow-[0_8px_24px_rgba(245,88,127,0.22)]">
+          <div className="mt-6 lg:mt-[clamp(14px,2.5svh,28px)] inline-flex items-center gap-2.5 sm:gap-3 rounded-full bg-[#F5587F] px-5 sm:px-7 py-2.5 sm:py-3 lg:py-[clamp(8px,1.4svh,12px)] text-white shadow-[0_8px_24px_rgba(245,88,127,0.22)]">
             <span className="inline-flex items-center gap-1 text-[16px] sm:text-[18px] font-semibold tabular-nums leading-none">
               <span>{REVIEWS_SUMMARY.rating}</span>
               <svg aria-hidden="true" viewBox="0 0 20 20" className="w-[15px] h-[15px] fill-white -mt-[1px]">
@@ -185,80 +645,61 @@ export function ReviewsSection() {
           </div>
         </div>
 
-        {/* Review cards: 3-column grid on desktop, swipeable carousel on tablet/mobile */}
-        <div
-          ref={trackRef}
-          className={`mt-10 sm:mt-12 flex lg:grid lg:grid-cols-3 gap-5 lg:gap-7 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-4 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden reveal-up ${
-            visible ? 'is-visible' : ''
-          }`}
-        >
-          {USER_REVIEWS.map((review) => (
-            <article
-              key={review.id}
-              className="relative flex flex-col justify-between shrink-0 w-full sm:w-[76%] md:w-[60%] lg:w-auto snap-center bg-white rounded-[22px] lg:rounded-[24px] p-6 sm:p-7 border border-[#F3EFF8] shadow-[0_14px_38px_rgba(46,34,64,0.06)] overflow-hidden min-h-[258px] lg:min-h-[268px] transition-transform duration-300 hover:-translate-y-0.5"
-            >
-              {/* Soft wave shape in bottom-right corner */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 180 120"
-                fill="none"
-                preserveAspectRatio="none"
-                className="pointer-events-none select-none absolute bottom-0 right-0 w-[165px] h-[112px]"
-              >
-                <path
-                  d="M0 120 C42 120, 56 88, 92 78 C128 68, 152 46, 180 10 L180 120 Z"
-                  fill={review.waveTone === 'lilac' ? '#F0DFFA' : '#FCE0EA'}
-                />
-              </svg>
-
-              <div className="relative z-10">
-                {/* Header: avatar + name/time + 5 gold stars */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <img
-                      src={review.avatar}
-                      alt={review.name}
-                      className="w-[54px] h-[54px] rounded-full object-cover shrink-0 bg-[#F5F4FD]"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="text-[17px] font-semibold leading-[1.25] text-[#262E57] truncate">
-                        {review.name}
-                      </h3>
-                      <p className="mt-0.5 text-[14px] text-[#7D768D]">
-                        {review.timeAgo}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className="flex items-center gap-1 shrink-0"
-                    aria-label={`${review.rating} out of 5 stars`}
+        {/* LogoLoop continuous draggable review marquee */}
+        {!reducedMotion ? (
+          <div
+            ref={rootRef}
+            className="logoloop logoloop--scale-hover w-full mt-6 sm:mt-8 lg:mt-[clamp(14px,3svh,34px)]"
+            style={{
+              ['--logoloop-gap' as string]: `${LOOP_GAP}px`,
+              WebkitMaskImage: maskImage,
+              maskImage,
+            }}
+            role="region"
+            aria-label="User reviews"
+            data-intro=""
+            data-draggable=""
+          >
+            <div ref={trackRef} className="logoloop__track">
+              {Array.from({ length: copiesLayout.copies }, (_, copyIndex) => {
+                const isPrimary = copyIndex === copiesLayout.primary;
+                return (
+                  <ul
+                    key={copyIndex}
+                    className="logoloop__list"
+                    role="list"
+                    aria-hidden={isPrimary ? undefined : true}
                   >
-                    {Array.from({ length: 5 }).map((_, starIdx) => (
-                      <GoldStar key={starIdx} filled={starIdx < review.rating} />
+                    {USER_REVIEWS.map((review) => (
+                      <li
+                        key={`${copyIndex}-${review.id}`}
+                        className="logoloop__item w-[min(84vw,340px)] sm:w-[360px] lg:w-[clamp(358px,29.5vw,412px)]"
+                        role="listitem"
+                      >
+                        <div className="logoloop__content">
+                          <ReviewCardContent
+                            review={review}
+                            extraClass="h-full min-h-[246px] lg:min-h-[clamp(224px,32svh,272px)]"
+                          />
+                        </div>
+                      </li>
                     ))}
-                  </div>
-                </div>
+                  </ul>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-10 sm:mt-12 lg:mt-[clamp(24px,4.5svh,48px)] grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-7">
+            {USER_REVIEWS.map((review) => (
+              <ReviewCardContent key={review.id} review={review} extraClass="min-h-[248px]" />
+            ))}
+          </div>
+        )}
 
-                {/* Quote */}
-                <p className="mt-6 text-[15.5px] sm:text-[16.5px] leading-[1.52] text-[#2A2444]">
-                  &ldquo;{review.quote}&rdquo;
-                </p>
-              </div>
-
-              {/* Store attribution */}
-              <div className="relative z-10 mt-7 flex items-center gap-2 text-[14px] font-medium text-[#5A47D6]">
-                <StoreMiniIcon store={review.store} />
-                <span>{review.store}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {/* Carousel dots */}
+        {/* Carousel dots synced live with the centered review card */}
         <div
-          className="mt-8 lg:mt-9 flex items-center justify-center gap-3"
+          className="mt-4 lg:mt-[clamp(10px,2svh,24px)] flex items-center justify-center gap-3"
           role="tablist"
           aria-label="Review slides"
         >
@@ -270,8 +711,8 @@ export function ReviewsSection() {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                aria-label={`View review from ${review.name}`}
-                onClick={() => scrollToSlide(index)}
+                aria-label={`Center review from ${review.name}`}
+                onClick={() => handleDotClick(index)}
                 className={`w-[12px] h-[12px] rounded-full transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F377B9] ${
                   isActive ? 'bg-[#F377B9]' : 'bg-[#E7C9F6] hover:bg-[#DCB4F2]'
                 }`}
@@ -281,11 +722,11 @@ export function ReviewsSection() {
         </div>
 
         {/* Pink curved line with heart in bottom-right corner */}
-        <div className="mt-2 -mb-12 sm:-mb-16 lg:-mb-[74px] flex justify-end pointer-events-none select-none" aria-hidden="true">
+        <div className="mt-2 -mb-12 sm:-mb-16 lg:-mb-[clamp(20px,4svh,56px)] flex justify-end pointer-events-none select-none" aria-hidden="true">
           <svg
             viewBox="0 0 380 128"
             fill="none"
-            className="w-[240px] sm:w-[310px] lg:w-[380px] h-auto"
+            className="w-[240px] sm:w-[310px] lg:w-auto lg:h-[clamp(58px,10svh,116px)] h-auto"
           >
             <path
               d="M8 6 C34 54, 114 114, 188 104 C216 100, 232 76, 224 56 C217 38, 198 38, 188 54 C180 38, 162 34, 152 50 C142 66, 158 96, 194 104 C252 117, 326 88, 374 124"

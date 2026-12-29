@@ -230,7 +230,7 @@ function CardFace({
     .join(' ');
 
   const cardClasses = [
-    'journey-stack-card relative rounded-[28px] lg:rounded-[34px] overflow-hidden min-h-[520px] sm:min-h-[540px] lg:h-[534px] lg:min-h-0',
+    'journey-stack-card relative rounded-[28px] lg:rounded-[34px] overflow-hidden min-h-[520px] sm:min-h-[540px] lg:h-[clamp(390px,calc(100svh-var(--header-h)-188px),560px)] lg:min-h-0',
     card.bgClass,
   ].join(' ');
 
@@ -354,17 +354,17 @@ function CardFace({
         {!card.reverse ? (
           <>
             <div className="col-span-5 pl-[44px] pr-5 pb-4 self-center">
-              <h3 className="font-serif text-[50px] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57]">
+              <h3 className="font-serif text-[clamp(34px,min(3.5vw,6svh),50px)] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57]">
                 {card.title}
               </h3>
-              <p className="mt-4 text-[19px] leading-[1.48] text-[#4B4657] max-w-[490px]">
+              <p className="mt-[clamp(10px,1.8svh,18px)] text-[clamp(16px,min(1.35vw,2.4svh),19px)] leading-[1.48] text-[#4B4657] max-w-[490px]">
                 {card.description}
               </p>
               <button
                 type="button"
                 onClick={onSelect}
                 tabIndex={isActive || staticMode ? 0 : -1}
-                className="mt-7 inline-flex items-center gap-2.5 text-[16px] font-medium text-[#262E57] hover:text-[#F4587F] transition-colors cursor-pointer group/cta"
+                className="mt-[clamp(14px,2.8svh,28px)] inline-flex items-center gap-2.5 text-[16px] font-medium text-[#262E57] hover:text-[#F4587F] transition-colors cursor-pointer group/cta"
               >
                 <span>{card.cta}</span>
                 <ArrowRight className="w-[17px] h-[17px] transition-transform duration-200 group-hover/cta:translate-x-1" />
@@ -385,24 +385,24 @@ function CardFace({
                   card.phoneShadowOffsetClass ?? ''
                 }`}
               />
-              <div className={`parallax-layer ${card.phoneOffsetClass ?? ''}`} style={phoneShift}>
+              <div className={`h-full flex items-end parallax-layer ${card.phoneOffsetClass ?? ''}`} style={phoneShift}>
                 <img
                   src="/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png"
                   alt={`Maiya app screen for ${card.title}`}
                   draggable={false}
-                  className={`w-full max-w-[300px] h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}
+                  className={`h-[92%] w-auto max-w-[300px] object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}
                   referrerPolicy="no-referrer"
                 />
               </div>
             </div>
 
             <div className="col-span-3 h-full flex items-end justify-end overflow-hidden">
-              <div className="parallax-layer" style={charShift}>
+              <div className="h-full flex items-end parallax-layer" style={charShift}>
                 <img
                   src={card.illustration}
                   alt={card.illustrationAlt}
                   draggable={false}
-                  className={`select-none object-contain object-bottom ${card.breathMotionClass} ${
+                  className={`max-h-[94%] w-auto select-none object-contain object-bottom ${card.breathMotionClass} ${
                     card.illustrationClass ?? ''
                   }`}
                   referrerPolicy="no-referrer"
@@ -413,12 +413,12 @@ function CardFace({
         ) : (
           <>
             <div className="col-span-3 h-full flex items-end justify-start overflow-hidden">
-              <div className="parallax-layer" style={charShift}>
+              <div className="h-full flex items-end parallax-layer" style={charShift}>
                 <img
                   src={card.illustration}
                   alt={card.illustrationAlt}
                   draggable={false}
-                  className={`select-none object-contain object-bottom ${card.breathMotionClass} ${
+                  className={`max-h-[96%] w-auto select-none object-contain object-bottom ${card.breathMotionClass} ${
                     card.illustrationClass ?? ''
                   }`}
                   referrerPolicy="no-referrer"
@@ -434,12 +434,12 @@ function CardFace({
                 }`}
                 style={{ animationDelay: '-3.2s' }}
               />
-              <div className={`parallax-layer ${card.phoneOffsetClass ?? ''}`} style={phoneShift}>
+              <div className={`h-full flex items-end parallax-layer ${card.phoneOffsetClass ?? ''}`} style={phoneShift}>
                 <img
                   src="/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png"
                   alt={`Maiya app screen for ${card.title}`}
                   draggable={false}
-                  className={`w-[348px] max-w-none h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}
+                  className={`h-[96%] w-auto max-w-[348px] object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}
                   referrerPolicy="no-referrer"
                 />
               </div>
@@ -453,17 +453,17 @@ function CardFace({
             </div>
 
             <div className="col-span-5 pl-10 pr-[44px] pb-6 self-center">
-              <h3 className="font-serif text-[50px] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57]">
+              <h3 className="font-serif text-[clamp(34px,min(3.5vw,6svh),50px)] font-normal leading-[1.12] tracking-[-0.015em] text-[#262E57]">
                 {card.title}
               </h3>
-              <p className="mt-4 text-[19px] leading-[1.48] text-[#4B4657] max-w-[490px]">
+              <p className="mt-[clamp(10px,1.8svh,18px)] text-[clamp(16px,min(1.35vw,2.4svh),19px)] leading-[1.48] text-[#4B4657] max-w-[490px]">
                 {card.description}
               </p>
               <button
                 type="button"
                 onClick={onSelect}
                 tabIndex={isActive || staticMode ? 0 : -1}
-                className="mt-7 inline-flex items-center gap-2.5 text-[16px] font-medium text-[#262E57] hover:text-[#F4587F] transition-colors cursor-pointer group/cta"
+                className="mt-[clamp(14px,2.8svh,28px)] inline-flex items-center gap-2.5 text-[16px] font-medium text-[#262E57] hover:text-[#F4587F] transition-colors cursor-pointer group/cta"
               >
                 <span>{card.cta}</span>
                 <ArrowRight className="w-[17px] h-[17px] transition-transform duration-200 group-hover/cta:translate-x-1" />
@@ -804,11 +804,11 @@ export function JourneysSection({ onSelectJourney }: JourneysSectionProps) {
       className="relative w-full bg-white h-[265vh] sm:h-[275vh] lg:h-[285vh]"
     >
       {/* Sticky viewport keeps the heading and overlapping card stack smoothly centered while scrolling */}
-      <div className="sticky top-[74px] lg:top-[94px] min-h-[calc(100vh-74px)] lg:min-h-[calc(100vh-94px)] w-full flex flex-col justify-center py-6 sm:py-8 lg:py-8">
+      <div className="sticky top-[74px] lg:top-[94px] min-h-[calc(100svh-74px)] lg:h-[calc(100svh-var(--header-h))] lg:min-h-0 w-full flex flex-col justify-center py-6 sm:py-8 lg:py-[clamp(12px,2svh,28px)]">
         <div className="page-container">
           {/* Heading row + non-interactive passive scroll progress labels */}
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-8 mb-3 lg:mb-4">
-            <h2 className="font-serif text-[30px] sm:text-[36px] lg:text-[40px] font-normal leading-[1.2] tracking-[-0.01em] text-[#2E2240]">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-8 mb-3 lg:mb-[clamp(6px,1.4svh,16px)]">
+            <h2 className="font-serif text-[30px] sm:text-[36px] lg:text-[clamp(30px,min(2.8vw,4.8svh),42px)] font-normal leading-[1.2] tracking-[-0.01em] text-[#2E2240]">
               Choose Your Journey with <span className="text-[#F4587F]">Maiya</span>.
             </h2>
 
@@ -852,7 +852,7 @@ export function JourneysSection({ onSelectJourney }: JourneysSectionProps) {
           {/* Inner clip frame keeps top tucked edges & tilted glass plates fully visible while clipping incoming rises below */}
           <div
             ref={clipRef}
-            className="relative overflow-hidden pt-[62px] sm:pt-[66px] lg:pt-[72px] pb-12 -mx-4 sm:-mx-8 lg:-mx-10 px-4 sm:px-8 lg:px-10"
+            className="relative overflow-hidden pt-[62px] sm:pt-[66px] lg:pt-[clamp(42px,6.5svh,68px)] pb-12 lg:pb-[clamp(20px,3.2svh,44px)] -mx-4 sm:-mx-8 lg:-mx-10 px-4 sm:px-8 lg:px-10"
           >
             <div className="journey-stack-stage grid">
               {JOURNEY_CARDS.map((card, index) => (

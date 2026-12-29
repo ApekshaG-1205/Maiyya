@@ -8,11 +8,11 @@ interface HeroSectionProps {
 
 export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps) {
   return (
-    <section id="home" className="w-full bg-white pt-5 sm:pt-7 lg:pt-[28px] pb-10 lg:pb-[52px] overflow-x-clip">
+    <section id="home" className="section-screen w-full bg-white pt-5 sm:pt-7 pb-10 lg:py-[clamp(14px,2.4svh,34px)] overflow-x-clip">
       <div className="page-container">
         {/* Top headline + avatars & store badges */}
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-7 lg:gap-10">
-          <h1 className="font-serif text-[40px] sm:text-[52px] lg:text-[62px] font-normal leading-[1.12] tracking-[-0.015em] text-[#2E2240] max-w-[860px]">
+          <h1 className="font-serif text-[40px] sm:text-[52px] lg:text-[clamp(42px,min(4.3vw,7.4svh),62px)] font-normal leading-[1.12] lg:leading-[1.08] tracking-[-0.015em] text-[#2E2240] max-w-[860px]">
             Every step of motherhood,
             <br className="hidden sm:inline" /> with{' '}
             <span className="text-[#F4587F]">Maiya</span>.
@@ -35,7 +35,7 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
         </div>
 
         {/* Rounded blush panel with overlapping center phone */}
-        <div className="relative mt-10 lg:mt-[30px]">
+        <div className="relative mt-10 lg:mt-[clamp(18px,3svh,34px)]">
           {/* Floating flower above top edge of blush panel (right of phone) */}
           <img
             src="/assets/extracted/flower-pink.png"
@@ -46,7 +46,7 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
           />
 
           {/* Blush rounded surface */}
-          <div className="relative hero-blush-surface rounded-[28px] lg:rounded-[34px] overflow-hidden min-h-[420px] lg:h-[446px] px-6 sm:px-10 lg:px-0 py-10 lg:py-0">
+          <div className="relative hero-blush-surface rounded-[28px] lg:rounded-[34px] overflow-hidden min-h-[420px] lg:h-[clamp(370px,54svh,520px)] px-6 sm:px-10 lg:px-0 py-10 lg:py-0">
             {/* Soft white circles inside blush panel */}
             <div
               aria-hidden="true"
@@ -92,13 +92,13 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
             {/* Inner 3-zone grid */}
             <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-[1fr_290px_1fr] items-center lg:items-start gap-8 lg:gap-0">
               {/* Left copy */}
-              <div className="lg:pt-[58px] lg:pl-[44px] max-w-[400px]">
-                <p className="text-[17px] lg:text-[18px] leading-[1.48] text-[#4E485A]">
+              <div className="lg:pt-[clamp(36px,6.4svh,68px)] lg:pl-[44px] max-w-[400px]">
+                <p className="text-[17px] lg:text-[clamp(16px,min(1.3vw,2.3svh),18.5px)] leading-[1.48] text-[#4E485A]">
                   Every little change, every new beginning. Maiya is here with you, every step of the way.
                 </p>
                 <a
                   href="#features"
-                  className="inline-block mt-6 text-[13px] font-semibold uppercase tracking-[0.04em] text-[#F4587F] hover:text-[#DF3E67] transition-colors"
+                  className="inline-block mt-6 lg:mt-[clamp(14px,2.4svh,24px)] text-[13px] font-semibold uppercase tracking-[0.04em] text-[#F4587F] hover:text-[#DF3E67] transition-colors"
                 >
                   Explore Maiya
                 </a>
@@ -118,19 +118,19 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
               <div className="hidden lg:block" aria-hidden="true" />
 
               {/* Right copy */}
-              <div className="lg:pt-[84px] lg:pl-[40px] lg:pr-[44px] max-w-[410px] lg:justify-self-end">
-                <h2 className="font-serif text-[38px] sm:text-[42px] lg:text-[46px] font-normal leading-[1.06] tracking-[-0.015em] text-[#2E2240]">
+              <div className="lg:pt-[clamp(44px,8svh,90px)] lg:pl-[40px] lg:pr-[44px] max-w-[410px] lg:justify-self-end">
+                <h2 className="font-serif text-[38px] sm:text-[42px] lg:text-[clamp(34px,min(3.2vw,5.4svh),48px)] font-normal leading-[1.06] tracking-[-0.015em] text-[#2E2240]">
                   Growing
                   <br />
                   together
                 </h2>
-                <p className="mt-4 text-[17px] lg:text-[18px] leading-[1.48] text-[#555060]">
+                <p className="mt-4 lg:mt-[clamp(10px,1.8svh,18px)] text-[17px] lg:text-[clamp(16px,min(1.3vw,2.3svh),18.5px)] leading-[1.48] text-[#555060]">
                   Track your baby&apos;s growth through every stage of pregnancy.
                 </p>
                 <button
                   type="button"
                   onClick={onBeginJourney}
-                  className="mt-6 inline-flex items-center justify-center h-[50px] px-[28px] rounded-full bg-[#3666EE] hover:bg-[#2C58D6] text-white text-[16px] font-medium cursor-pointer transition-all duration-200 hover:-translate-y-0.5 shadow-[0_8px_20px_rgba(54,102,238,0.22)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3666EE]"
+                  className="mt-6 lg:mt-[clamp(14px,2.6svh,26px)] inline-flex items-center justify-center h-[50px] lg:h-[clamp(44px,6svh,52px)] px-[28px] rounded-full bg-[#3666EE] hover:bg-[#2C58D6] text-white text-[16px] font-medium cursor-pointer transition-all duration-200 hover:-translate-y-0.5 shadow-[0_8px_20px_rgba(54,102,238,0.22)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3666EE]"
                 >
                   Begin Your Journey
                 </button>
@@ -139,11 +139,11 @@ export function HeroSection({ onStoreSelect, onBeginJourney }: HeroSectionProps)
           </div>
 
           {/* Desktop overlapping phone above & slightly below the blush panel */}
-          <div className="hidden lg:block pointer-events-none select-none absolute left-1/2 -translate-x-[53%] -top-[82px] z-20">
+          <div className="hidden lg:block pointer-events-none select-none absolute left-1/2 -translate-x-[53%] -top-[clamp(44px,7.6svh,78px)] z-20">
             <img
               src="/assets/extracted/hero-phone.png"
               alt="Maiya pregnancy dashboard showing Week 12 Day 4"
-              className="w-[254px] h-auto object-contain rounded-[36px] drop-shadow-[0_24px_46px_rgba(46,34,64,0.18)] animate-float-phone"
+              className="h-[clamp(420px,64svh,610px)] w-auto max-w-none object-contain rounded-[36px] drop-shadow-[0_24px_46px_rgba(46,34,64,0.18)] animate-float-phone"
               referrerPolicy="no-referrer"
             />
           </div>

@@ -39,13 +39,33 @@
   }
 }
 
-/* Shared page grid: all full-width sections use the same centered content edge. */
+:root {
+  --header-h: 74px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 94px;
+  }
+}
+
+/* Shared page grid: centred 1200–1400px desktop container with fluid responsive padding. */
 @layer components {
   .page-container {
     width: 100%;
-    max-width: 1760px;
+    max-width: 1400px;
     margin-inline: auto;
-    padding-inline: clamp(16px, 2.25vw, 40px);
+    padding-inline: clamp(18px, 3vw, 40px);
+  }
+
+  /* Full-screen vertically centered section framing on desktop only; natural flow on tablet/mobile. */
+  @media (min-width: 1024px) {
+    .section-screen {
+      min-height: calc(100svh - var(--header-h));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
   }
 
   .policy-prose-text,
@@ -98,6 +118,43 @@
 
 .animate-sparkle {
   animation: sparklePulse 3.6s ease-in-out infinite;
+}
+
+@keyframes partnerBadgeFloat {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+.partner-badge-a {
+  animation: partnerBadgeFloat 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.partner-badge-b {
+  animation: partnerBadgeFloat 6.2s ease-in-out infinite;
+  animation-delay: -2.1s;
+  will-change: transform;
+}
+
+.partner-badge-c {
+  animation: partnerBadgeFloat 5.8s ease-in-out infinite;
+  animation-delay: -3.7s;
+  will-change: transform;
+}
+
+@keyframes founderPendulum {
+  from {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-5deg);
+  }
+}
+
+.founder-pendulum {
+  transform-origin: 60.1% 13.6%;
+  animation: founderPendulum 2s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 /* Scroll reveal helper */
@@ -421,6 +478,74 @@
   line-height: 1.05em;
 }
 
+/* =========================================================
+   LogoLoop Review Marquee (Maiya Reviews)
+   Preserves the exact live review cards, typography, colors,
+   and waves while scrolling them in a seamless draggable loop.
+   ========================================================= */
+.logoloop {
+  --logoloop-gap: 28px;
+  --logoloop-pad: 22px;
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding-top: var(--logoloop-pad);
+  padding-bottom: var(--logoloop-pad);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.logoloop[data-draggable] {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.logoloop[data-dragging],
+.logoloop[data-dragging] * {
+  cursor: grabbing;
+}
+
+.logoloop__track {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.logoloop__list {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logoloop__item {
+  position: relative;
+  flex: 0 0 auto;
+  margin-right: var(--logoloop-gap);
+}
+
+.logoloop[data-intro] .logoloop__item {
+  opacity: 0;
+}
+
+.logoloop__content {
+  height: 100%;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+
+.logoloop--scale-hover .logoloop__item:hover .logoloop__content,
+.logoloop--scale-hover .logoloop__item:focus-within .logoloop__content {
+  transform: scale(1.025);
+}
+
+.logoloop--scale-hover .logoloop__item:hover .logoloop__content > article {
+  box-shadow: 0 22px 48px rgba(46, 34, 64, 0.11);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -442,13 +567,18 @@
   .journey-breath-mother,
   .journey-flower-glow,
   .journey-flower-aura,
-  .journey-particle {
+  .journey-particle,
+  .founder-pendulum,
+  .partner-badge-a,
+  .partner-badge-b,
+  .partner-badge-c {
     animation: none !important;
   }
 
   .parallax-layer,
   .flex-digit-reel,
-  .journey-glass-specular {
+  .journey-glass-specular,
+  .logoloop__content {
     transition: none !important;
   }
 

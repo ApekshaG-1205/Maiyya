@@ -16,9 +16,9 @@ export function FooterSection({
   };
 
   return (
-    <footer className="w-full bg-white pt-6 sm:pt-8 lg:pt-[34px] pb-8 lg:pb-[40px]">
+    <footer className="w-full bg-white pt-6 sm:pt-8 lg:pt-[clamp(18px,3svh,34px)] pb-8 lg:pb-[clamp(20px,3.2svh,40px)]">
       <div className="page-container">
-        <div className="bg-[#110F16] text-white rounded-[28px] lg:rounded-[34px] px-6 sm:px-10 lg:px-[44px] pt-8 sm:pt-10 lg:pt-[40px] pb-8 lg:pb-[40px]">
+        <div className="bg-[#110F16] text-white rounded-[28px] lg:rounded-[34px] px-6 sm:px-10 lg:px-[44px] pt-8 sm:pt-10 lg:pt-[clamp(28px,4svh,40px)] pb-8 lg:pb-[clamp(24px,3.8svh,40px)]">
           {/* Pink top accent line */}
           <div
             aria-hidden="true"
