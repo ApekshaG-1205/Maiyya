@@ -29,6 +29,7 @@ interface JourneyData {
   title: string;
   description: string;
   cta: string;
+  phoneImage: string;
   illustration: string;
   illustrationAlt: string;
   reverse?: boolean;
@@ -55,6 +56,7 @@ const JOURNEY_CARDS: JourneyData[] = [
     title: 'Trying to conceive',
     description: 'Track your cycle, understand your fertile window and get personalized tips.',
     cta: 'Learn More',
+    phoneImage: '/assets/aistudio/Pregnancy_dashboard_preview_8cafdb0e.png',
     illustration: '/assets/aistudio/Frame_35488_be84a1b9.png',
     illustrationAlt: 'Happy couple holding a positive pregnancy test',
     flowerPosition: 'top-right',
@@ -84,6 +86,7 @@ const JOURNEY_CARDS: JourneyData[] = [
     description:
       'Get week-by-week updates, health tips and expert guidance throughout your pregnancy.',
     cta: 'Explore More',
+    phoneImage: '/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png',
     illustration: '/assets/aistudio/image_1_788f7c01.png',
     illustrationAlt: 'Smiling pregnant woman surrounded by gentle flowers',
     reverse: true,
@@ -113,6 +116,7 @@ const JOURNEY_CARDS: JourneyData[] = [
     title: 'New Mother',
     description: 'Get support for postpartum care, baby care tips and your well-being.',
     cta: 'Discover More',
+    phoneImage: '/assets/aistudio/Pregnancy_dashboard_preview__2__e13d4a15.png',
     illustration: '/assets/aistudio/New_Mother_illustration_6fdac177.png',
     illustrationAlt: 'New mother gently cradling her baby',
     flowerPosition: 'top-left',
@@ -387,7 +391,7 @@ function CardFace({
               />
               <div className={`h-full flex items-end parallax-layer ${card.phoneOffsetClass ?? ''}`} style={phoneShift}>
                 <img
-                  src="/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png"
+                  src={card.phoneImage}
                   alt={`Maiya app screen for ${card.title}`}
                   draggable={false}
                   className={`h-[92%] w-auto max-w-[300px] object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}
@@ -436,7 +440,7 @@ function CardFace({
               />
               <div className={`h-full flex items-end parallax-layer ${card.phoneOffsetClass ?? ''}`} style={phoneShift}>
                 <img
-                  src="/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png"
+                  src={card.phoneImage}
                   alt={`Maiya app screen for ${card.title}`}
                   draggable={false}
                   className={`h-[96%] w-auto max-w-[348px] object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}
@@ -496,7 +500,7 @@ function CardFace({
         <div className="mt-5 w-full flex items-end justify-center gap-3 sm:gap-5">
           <div className="w-[155px] sm:w-[205px] shrink-0">
             <img
-              src="/assets/aistudio/Pregnancy_dashboard_preview_dcae90cb.png"
+              src={card.phoneImage}
               alt={`Maiya app screen for ${card.title}`}
               draggable={false}
               className={`w-full h-auto object-contain drop-shadow-[0_14px_26px_rgba(46,34,64,0.12)] ${card.phoneMotionClass}`}

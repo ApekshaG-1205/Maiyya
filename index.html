@@ -12,8 +12,42 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+    <style>
+      #initial-maiya-splash {
+        display: none;
+      }
+      html[data-maiya-intro="preload"] #initial-maiya-splash {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background-color: #E7447C;
+      }
+      html[data-maiya-intro="preload"],
+      html[data-maiya-intro="preload"] body {
+        background-color: #E7447C;
+        overflow: hidden;
+      }
+      html[data-maiya-intro="lock"],
+      html[data-maiya-intro="lock"] body {
+        overflow: hidden;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var p = window.location.pathname || '/';
+          var isHome = p === '/' || p === '' || p === '/index.html';
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (isHome && !reduced) {
+            document.documentElement.setAttribute('data-maiya-intro', 'preload');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
+    <div id="initial-maiya-splash" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

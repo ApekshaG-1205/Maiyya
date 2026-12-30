@@ -34,6 +34,14 @@ export function PartnerSection({ onSeePairingWorks }: PartnerSectionProps) {
         className="pointer-events-none absolute left-[45px] -bottom-[170px] z-0 min-[900px]:z-20 h-[250px] w-[250px] sm:left-[95px] sm:-bottom-[175px] sm:h-[320px] sm:w-[320px] lg:left-[8%] lg:-bottom-[24%] lg:h-[clamp(260px,22vw,410px)] lg:w-[clamp(260px,22vw,410px)] rounded-full bg-[#FFEFEF]"
       />
 
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
+        <div className="page-container relative">
+          <p className="absolute left-6 top-7 text-[14px] sm:text-[15px] lg:text-[16px] font-semibold uppercase tracking-[0.08em] text-[#5B7BE8] sm:left-10 sm:top-9 lg:left-[44px] lg:top-[clamp(24px,3.8svh,38px)]">
+            Partner Pairing
+          </p>
+        </div>
+      </div>
+
       <div className="page-container relative z-10">
         <div className="grid grid-cols-1 items-center gap-10 min-[900px]:grid-cols-[54fr_46fr] min-[900px]:gap-8 lg:gap-12">
           {/* Left Illustration Stage (760:580 aspect locks couple and 3 floating badges in exact proportion) */}

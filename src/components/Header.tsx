@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Download, Menu, X } from 'lucide-react';
 
+import type { SplashPhase } from './OpeningSplash';
+
 interface HeaderProps {
   onDownload: () => void;
   onOpenFaqs: () => void;
+  introPhase?: SplashPhase;
 }
 
 const navLinks = [
@@ -14,7 +17,7 @@ const navLinks = [
   { label: 'FAQs', href: '#faqs' },
 ];
 
-export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
+export function Header({ onDownload, onOpenFaqs, introPhase = 'done' }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -34,9 +37,20 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
     setMenuOpen(false);
   };
 
+  const logoVisible = introPhase === 'done';
+  // Navbar fades in 1.4-2.2s (0.5s after curtain slide begins at 0.9s), using cubic-bezier(0.22, 1, 0.36, 1)
+  const navRevealStyle: React.CSSProperties =
+    introPhase === 'done'
+      ? { opacity: 1, transition: 'opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)' }
+      : introPhase === 'fast-exit'
+        ? { opacity: 1, transition: 'opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)' }
+        : introPhase === 'sliding'
+          ? { opacity: 1, transition: 'opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) 500ms' }
+          : { opacity: 0, transition: 'none' };
+
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
+      className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
         scrolled
           ? 'bg-white/95 backdrop-blur-md shadow-[0_1px_0_rgba(46,34,64,0.06)]'
           : 'bg-white'
@@ -44,8 +58,10 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
     >
       <div className="page-container h-[74px] lg:h-[94px] flex items-center justify-between gap-8">
         <a
+          id="navbar-brand-logo"
           href="/"
           className="inline-flex items-center gap-[14px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3666EE] rounded-lg"
+          style={{ opacity: logoVisible ? 1 : 0 }}
           aria-label="Maiya home"
         >
           <img
@@ -59,7 +75,10 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
           </span>
         </a>
 
-        <div className="hidden lg:flex items-center gap-7 xl:gap-[44px] shrink-0">
+        <div
+          className="hidden lg:flex items-center gap-7 xl:gap-[44px] shrink-0"
+          style={navRevealStyle}
+        >
           <nav className="flex items-center gap-7 xl:gap-[44px]" aria-label="Main navigation">
             {navLinks.map((link) => (
               <a
@@ -87,6 +106,7 @@ export function Header({ onDownload, onOpenFaqs }: HeaderProps) {
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
           className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full text-[#2E2240] hover:bg-[#F5F4FD] transition-colors cursor-pointer"
+          style={navRevealStyle}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
         >

@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
+import { OpeningSplash, type SplashPhase } from './components/OpeningSplash';
 import { HeroSection } from './components/HeroSection';
 import { PurposeSection } from './components/PurposeSection';
 import { JourneysSection, type JourneyKey } from './components/JourneysSection';
@@ -141,10 +142,138 @@ const MODAL_CONTENT: Record<string, ModalContent> = {
   },
 };
 
+function preloadImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = src;
+    if (img.complete) resolve();
+  });
+}
+
 export default function App() {
   const policy = getPolicyForPath(window.location.pathname);
   const [activeModal, setActiveModal] = useState<ModalContent | null>(null);
   const [storeNotice, setStoreNotice] = useState<string | null>(null);
+
+  // Run the choreographed opening intro strictly once per landing page load
+  const [shouldRunIntro] = useState<boolean>(() => {
+    if (policy || typeof window === 'undefined') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const [splashPhase, setSplashPhase] = useState<SplashPhase>(() =>
+    shouldRunIntro ? 'preload' : 'done'
+  );
+  const [introStarted, setIntroStarted] = useState<boolean>(false);
+  const [introFastForward, setIntroFastForward] = useState<boolean>(false);
+  const finishedRef = useRef<boolean>(false);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    if (!shouldRunIntro) {
+      html.removeAttribute('data-maiya-intro');
+      return;
+    }
+
+    let cancelled = false;
+    const clearTimers = () => {
+      for (const id of timersRef.current) window.clearTimeout(id);
+      timersRef.current = [];
+    };
+
+    const finishEarly = () => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      clearTimers();
+      html.removeAttribute('data-maiya-intro');
+      setIntroStarted(true);
+      setIntroFastForward(true);
+      setSplashPhase((prev) => (prev === 'done' ? 'done' : 'fast-exit'));
+      const tEnd = window.setTimeout(() => {
+        if (!cancelled) setSplashPhase('done');
+      }, 280);
+      timersRef.current.push(tEnd);
+    };
+
+    const onEarlyKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'End') {
+        finishEarly();
+      }
+    };
+
+    // Listen for early scroll intent so the intro yields smoothly instead of fighting the user
+    const onIntent = () => finishEarly();
+    window.addEventListener('wheel', onIntent, { passive: true });
+    window.addEventListener('touchmove', onIntent, { passive: true });
+    window.addEventListener('keydown', onEarlyKey);
+
+    const startTimeline = () => {
+      if (cancelled || finishedRef.current) return;
+      // Switch from initial HTML #initial-maiya-splash to React's identical curtain + lock scroll
+      html.setAttribute('data-maiya-intro', 'lock');
+      setIntroStarted(true);
+      // t = 0.0s: trigger logo fade+scale (CSS delay 100ms handles 0.1-0.6s)
+      setSplashPhase('logo-in');
+
+      // t = 0.9s: slide curtain up & glide same logo element to navbar (0.9-1.9s)
+      timersRef.current.push(
+        window.setTimeout(() => {
+          if (!cancelled && !finishedRef.current) setSplashPhase('sliding');
+        }, 900)
+      );
+
+      // t = 1.9s: exact logo handoff to navbar & unlock scrolling immediately
+      timersRef.current.push(
+        window.setTimeout(() => {
+          if (!cancelled && !finishedRef.current) {
+            html.removeAttribute('data-maiya-intro');
+            setSplashPhase('done');
+          }
+        }, 1900)
+      );
+
+      // t = 3.85s: full intro complete; detach early-scroll listeners
+      timersRef.current.push(
+        window.setTimeout(() => {
+          finishedRef.current = true;
+          window.removeEventListener('wheel', onIntent);
+          window.removeEventListener('touchmove', onIntent);
+          window.removeEventListener('keydown', onEarlyKey);
+        }, 3850)
+      );
+    };
+
+    // Preload fonts, logo mark, and hero phone image, capped strictly at 1.5s
+    const fontsReady =
+      document.fonts && document.fonts.ready
+        ? document.fonts.ready.then(() => undefined).catch(() => undefined)
+        : Promise.resolve();
+    const assetsReady = Promise.all([
+      fontsReady,
+      preloadImage('/assets/extracted/maiya-splash-logo.png'),
+      preloadImage('/assets/extracted/maiya-icon.png'),
+      preloadImage('/assets/extracted/hero-phone.png'),
+    ]).then(() => undefined);
+    const maxWait = new Promise<void>((resolve) => {
+      timersRef.current.push(window.setTimeout(resolve, 1500));
+    });
+
+    Promise.race([assetsReady, maxWait]).then(() => {
+      requestAnimationFrame(() => startTimeline());
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimers();
+      window.removeEventListener('wheel', onIntent);
+      window.removeEventListener('touchmove', onIntent);
+      window.removeEventListener('keydown', onEarlyKey);
+      html.removeAttribute('data-maiya-intro');
+    };
+  }, [shouldRunIntro]);
 
   const openModal = useCallback((key: string) => {
     setStoreNotice(null);
@@ -162,9 +291,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full bg-white text-[#2E2240]">
+      {splashPhase !== 'done' && <OpeningSplash phase={splashPhase} />}
+
       <Header
         onDownload={() => openModal('download')}
         onOpenFaqs={() => openModal('faqs')}
+        introPhase={splashPhase}
       />
 
       {policy ? (
@@ -174,6 +306,9 @@ export default function App() {
           <HeroSection
             onStoreSelect={handleStoreSelect}
             onBeginJourney={() => openModal('download')}
+            introActive={shouldRunIntro}
+            introStarted={introStarted}
+            introFastForward={introFastForward}
           />
           <PurposeSection />
           <JourneysSection onSelectJourney={handleSelectJourney} />
